@@ -1,0 +1,11 @@
+.account-creation{
+    display: flex;
+    align-items: center;
+    justify-content:center;
+    height: 50vh;
+}
+
+.link{
+    margin-left: 4px;
+    color:blue
+}

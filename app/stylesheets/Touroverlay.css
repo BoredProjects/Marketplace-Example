@@ -1,0 +1,222 @@
+/* ── Tour root ── */
+.tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ── Backdrop ── */
+.tour-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: all;
+}
+
+/* ── Spotlight cutout ── */
+.tour-spotlight {
+  position: absolute;
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 1;
+  transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
+}
+
+/* ── Tooltip ── */
+.tour-tooltip {
+  position: absolute;
+  width: 280px;
+  background: #fff;
+  border-radius: 12px;
+  border: 0.5px solid #e5e7eb;
+  padding: 16px;
+  pointer-events: all;
+  z-index: 2;
+  transition: top 0.3s ease, left 0.3s ease;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+}
+
+/* ── Arrow ── */
+.tour-arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 0.5px solid #e5e7eb;
+  z-index: 3;
+}
+
+.tour-arrow--top {
+  top: -6px;
+  left: 24px;
+  border-bottom: none;
+  border-right: none;
+  transform: rotate(45deg);
+}
+
+.tour-arrow--bottom {
+  bottom: -6px;
+  left: 24px;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.tour-arrow--left {
+  left: -6px;
+  top: 24px;
+  border-top: none;
+  border-right: none;
+  transform: rotate(45deg);
+}
+
+.tour-arrow--right {
+  right: -6px;
+  top: 24px;
+  border-bottom: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.tour-arrow--none {
+  display: none;
+}
+
+/* ── Tooltip header ── */
+.tour-tooltip__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.tour-tooltip__step {
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.tour-tooltip__close {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.tour-tooltip__close:hover {
+  color: #374151;
+}
+
+/* ── Tooltip content ── */
+.tour-tooltip__title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  margin: 0 0 6px;
+}
+
+.tour-tooltip__desc {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.65;
+  margin: 0 0 14px;
+}
+
+/* ── Footer ── */
+.tour-tooltip__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 80px;
+}
+
+.tour-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.tour-dot--active {
+  background: #111827;
+}
+
+.tour-dot--done {
+  background: #9ca3af;
+}
+
+.tour-tooltip__actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ── Buttons ── */
+.tour-btn {
+  border: none;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.tour-btn--back {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.tour-btn--back:hover {
+  background: #e5e7eb;
+}
+
+.tour-btn--next {
+  background: #111827;
+  color: #fff;
+}
+
+.tour-btn--next:hover {
+  background: #374151;
+}
+
+/* ── Tour trigger button ── */
+.tour-trigger {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  z-index: 9998;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  transition: background 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.tour-trigger:hover {
+  background: #374151;
+  transform: translateY(-1px);
+}
