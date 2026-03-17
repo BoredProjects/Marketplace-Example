@@ -17,7 +17,7 @@ export default function Page() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("https://marketplace-production-7e33.up.railway.app/api/attemptLogin", {
+      const response = await fetch("https://be-market-place-production.up.railway.app/api/attemptLogin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
