@@ -1,7 +1,9 @@
-const express = require('express');
-const cors = require('cors');
-const { Pool } = require('pg');
-require('dotenv').config();
+import express, { Request, Response } from 'express';
+import cors from 'cors';
+import { Pool } from 'pg';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const app = express();
 app.use(cors());
@@ -12,19 +14,32 @@ const pool = new Pool({
   host: process.env.DB_HOST,
   database: process.env.DB_NAME,
   password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
+  port: Number(process.env.DB_PORT),
 });
 
+interface User {
+  id: number;
+  username: string;
+  password: string;
+}
+
+interface LoginRequestBody {
+  username: string;
+  password: string;
+}
+
 // POST /api/attemptLogin
-app.post('/api/attemptLogin', async (req, res) => {
+app.post('/api/attemptLogin', async (req: Request<{}, {}, LoginRequestBody>, res: Response) => {
   const { username, password } = req.body;
+
+  console.log('attempting login')
 
   if (!username || !password) {
     return res.status(400).json({ error: 'Username and password are required.' });
   }
 
   try {
-    const result = await pool.query(
+    const result = await pool.query<User>(
       'SELECT * FROM users WHERE username = $1 LIMIT 1',
       [username]
     );
@@ -47,7 +62,7 @@ app.post('/api/attemptLogin', async (req, res) => {
 
   } catch (err) {
     console.error('attemptLogin error:', err);
-    res.status(500).json({ error: 'Database error' });
+    return res.status(500).json({ error: 'Database error' });
   }
 });
 
