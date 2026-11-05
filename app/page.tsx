@@ -11,7 +11,7 @@ export default function Page() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const { goToForgotPassword, goToCreateAccount, goToDashboard } = useRoutes();
+  const { goToCreateAccount, goToDashboard } = useRoutes();
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -47,7 +47,6 @@ export default function Page() {
       onPasswordChange={setPassword}
       onToggleShowPassword={() => setShowPassword((prev) => !prev)}
       onSubmit={handleSubmit}
-      onForgotPassword={goToForgotPassword}
       onCreateAccount={goToCreateAccount}
     />
   );

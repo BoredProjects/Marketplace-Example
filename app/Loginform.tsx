@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import "./stylesheets/LoginPage.css";
 
 interface LoginFormProps {
@@ -12,7 +13,6 @@ interface LoginFormProps {
   onPasswordChange: (value: string) => void;
   onToggleShowPassword: () => void;
   onSubmit: () => void;
-  onForgotPassword: () => void;
   onCreateAccount: () => void;
 }
 
@@ -26,9 +26,10 @@ export default function LoginForm({
   onPasswordChange,
   onToggleShowPassword,
   onSubmit,
-  onForgotPassword,
   onCreateAccount,
 }: LoginFormProps) {
+  const [showGuestLogin, setShowGuestLogin] = useState(false);
+
   return (
     <div className="login-root">
       <div className="login-blob login-blob--1" />
@@ -63,8 +64,8 @@ export default function LoginForm({
           <div className="login-field">
             <div className="login-label-row">
               <label className="login-label">Password</label>
-              <button className="login-forgot-btn" onClick={onForgotPassword}>
-                Forgot password?
+              <button className="login-forgot-btn" onClick={() => setShowGuestLogin(true)}>
+                Forgot Password / New Guest
               </button>
             </div>
             <div className="login-password-wrapper">
@@ -102,6 +103,45 @@ export default function LoginForm({
           </button>
         </p>
       </div>
+
+      {showGuestLogin && (
+        <div
+          className="login-modal-overlay"
+          onClick={() => setShowGuestLogin(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowGuestLogin(false);
+          }}
+        >
+          <div
+            className="login-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="login-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="login-modal__title" id="login-modal-title">
+              Guest login
+            </h2>
+            <dl className="login-modal__details">
+              <div className="login-modal__row">
+                <dt>Username</dt>
+                <dd>User</dd>
+              </div>
+              <div className="login-modal__row">
+                <dt>Password</dt>
+                <dd>User</dd>
+              </div>
+            </dl>
+            <button
+              className="login-submit-btn"
+              onClick={() => setShowGuestLogin(false)}
+              autoFocus
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
