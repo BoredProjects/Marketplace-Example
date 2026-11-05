@@ -17,11 +17,11 @@ export default function Header({ tag, actions }: HeaderProps) {
       <div className="site-header__left">
         <div className="site-header__brand">
           <h1 className="site-header__title" onClick={goToDashboard}>
-            Your Market Place
+            Your Marketplace
           </h1>
           <span className="site-header__colon">:</span>
           <button type="button" className="site-header__login-link" onClick={goToLogin}>
-            return to login page
+            login page
           </button>
         </div>
         {tag && <span className="site-header__tag">{tag}</span>}
