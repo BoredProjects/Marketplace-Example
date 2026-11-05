@@ -35,7 +35,7 @@ export const TOUR_STEPS: TourStep[] = [
     page: "dashboard",
     elementId: "tour-header",
     title: "Site header",
-    desc: "The header appears on every page. Click \"Your marketplace\" at any time to return to the shop from wherever you are in the app.",
+    desc: "The header appears on every page. Click \"Your Market Place\" at any time to return to the shop from wherever you are in the app.",
     placement: "bottom",
   },
   {
