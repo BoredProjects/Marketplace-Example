@@ -530,3 +530,61 @@
 .order-confirmation__item:last-child {
   border-bottom: none;
 }
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  .inventory-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .inventory-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-main {
+    padding: 1rem;
+  }
+
+  .inventory-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .category-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    max-width: 100%;
+  }
+
+  .category-pill {
+    flex-shrink: 0;
+  }
+
+  .modal--cart {
+    padding: 1.25rem;
+  }
+
+  .cart__list {
+    max-height: none;
+  }
+
+  .cart__row {
+    gap: 0.5rem;
+    padding: 0.6rem;
+  }
+
+  .cart__emoji {
+    font-size: 1.4rem;
+    width: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .inventory-grid {
+    grid-template-columns: 1fr;
+  }
+}
