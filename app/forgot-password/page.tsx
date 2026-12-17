@@ -3,7 +3,7 @@
 import '../stylesheets/forgotPassword.css'
 import Link from "next/link";
 
-export default function CreateAccount(){
+export default function ForgotPassword(){
     return(
         <div className='forgot-password'>
             <p>Username: User</p>

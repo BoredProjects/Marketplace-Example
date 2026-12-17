@@ -80,10 +80,6 @@
   transform: rotate(45deg);
 }
 
-.tour-arrow--none {
-  display: none;
-}
-
 /* ── Tooltip header ── */
 .tour-tooltip__header {
   display: flex;

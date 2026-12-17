@@ -86,7 +86,7 @@ export const TOUR_STEPS: TourStep[] = [
     page: "admin-dashboard",
     elementId: "tour-admin-tabs",
     title: "Admin tabs",
-    desc: "The admin area has three sections — Admin Dashboard for inventory management, Vendor Info for supplier CRM, and Orders to see everything placed this session.",
+    desc: "The admin area has three sections — Admin Dashboard for inventory management, Vendor Info for supplier CRM, and Orders to see every order placed.",
     placement: "bottom",
   },
   {
@@ -153,30 +153,25 @@ export const TOUR_STEPS: TourStep[] = [
     page: "admin-orders",
     elementId: "tour-orders-list",
     title: "Orders",
-    desc: "Every order placed during the session appears here with the customer name, email, timestamp, items purchased, and total value. Orders persist as long as the page stays open.",
+    desc: "Every order appears here with the customer name, email, timestamp, items purchased, and total value. Everything you change is saved in your browser, so it survives a refresh. Use \"Reset demo data\" in the header to start over.",
     placement: "top",
   },
 ];
+
+type Navigate = (page: TourPage) => void;
 
 interface TourContextType {
   active: boolean;
   stepIndex: number;
   startTour: () => void;
   endTour: () => void;
-  nextStep: (navigateFn: (page: TourPage, adminTab?: string) => void) => void;
-  prevStep: (navigateFn: (page: TourPage, adminTab?: string) => void) => void;
+  nextStep: (navigate: Navigate) => void;
+  prevStep: (navigate: Navigate) => void;
   currentStep: TourStep | null;
   totalSteps: number;
 }
 
 const TourContext = createContext<TourContextType | null>(null);
-
-function pageForStep(step: TourStep): { page: TourPage; adminTab?: string } {
-  if (step.page === "admin-dashboard") return { page: "admin-dashboard", adminTab: "dashboard" };
-  if (step.page === "admin-vendors")   return { page: "admin-vendors",   adminTab: "vendors"   };
-  if (step.page === "admin-orders")    return { page: "admin-orders",    adminTab: "orders"    };
-  return { page: step.page };
-}
 
 export function TourProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(false);
@@ -185,24 +180,19 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const startTour = useCallback(() => { setStepIndex(0); setActive(true); }, []);
   const endTour   = useCallback(() => setActive(false), []);
 
-  const nextStep = useCallback((navigateFn: (page: TourPage, adminTab?: string) => void) => {
-    setStepIndex((prev) => {
-      const next = prev + 1;
-      if (next >= TOUR_STEPS.length) { setActive(false); return prev; }
-      const { page, adminTab } = pageForStep(TOUR_STEPS[next]);
-      navigateFn(page, adminTab);
-      return next;
-    });
+  const goTo = useCallback((index: number, navigate: Navigate) => {
+    navigate(TOUR_STEPS[index].page);
+    setStepIndex(index);
   }, []);
 
-  const prevStep = useCallback((navigateFn: (page: TourPage, adminTab?: string) => void) => {
-    setStepIndex((prev) => {
-      const next = Math.max(0, prev - 1);
-      const { page, adminTab } = pageForStep(TOUR_STEPS[next]);
-      navigateFn(page, adminTab);
-      return next;
-    });
-  }, []);
+  const nextStep = useCallback((navigate: Navigate) => {
+    if (stepIndex + 1 >= TOUR_STEPS.length) { setActive(false); return; }
+    goTo(stepIndex + 1, navigate);
+  }, [stepIndex, goTo]);
+
+  const prevStep = useCallback((navigate: Navigate) => {
+    goTo(Math.max(0, stepIndex - 1), navigate);
+  }, [stepIndex, goTo]);
 
   const currentStep = active ? TOUR_STEPS[stepIndex] : null;
 

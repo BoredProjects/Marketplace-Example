@@ -7,7 +7,7 @@ export default function TourTrigger() {
   const { active, startTour } = useTour();
   if (active) return null;
   return (
-    <button className="tour-trigger" onClick={startTour}>
+    <button type="button" className="tour-trigger" onClick={startTour}>
       Click me for a tour!
     </button>
   );
