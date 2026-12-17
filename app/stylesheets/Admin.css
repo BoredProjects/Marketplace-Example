@@ -1012,7 +1012,12 @@
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .admin-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* The low-stock card lists item names, so give it the full row. */
+  .stat-card--low {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1027,7 +1032,11 @@
   }
 
   .stat-card {
-    padding: 1rem;
+    padding: 0.875rem;
+  }
+
+  .stat-card__label {
+    font-size: 0.65rem;
   }
 
   .admin-tabs {

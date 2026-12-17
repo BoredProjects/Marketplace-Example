@@ -53,7 +53,7 @@ export default function LoginForm({
             onSubmit();
           }}
         >
-          <p className="login-demo-hint">Demo credentials are filled in. Just press sign in.</p>
+          <p className="login-demo-hint">The demo login is filled in. Just press Sign in.</p>
           {error && <p className="login-error" role="alert">{error}</p>}
 
           <div className="login-field">

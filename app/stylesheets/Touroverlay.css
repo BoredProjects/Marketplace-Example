@@ -206,7 +206,8 @@
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  z-index: 9998;
+  /* Below modal overlays (100) so it never covers a dialog's buttons. */
+  z-index: 90;
   box-shadow: 0 2px 12px rgba(0,0,0,0.18);
   transition: background 0.15s, transform 0.15s;
   white-space: nowrap;
