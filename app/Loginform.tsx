@@ -46,12 +46,21 @@ export default function LoginForm({
           <p className="login-header__subtitle">Sign in to continue</p>
         </div>
 
-        <div className="login-form" id="login-form">
-          {error && <p className="login-error">{error}</p>}
+        <form
+          className="login-form"
+          id="login-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          <p className="login-demo-hint">The demo login is filled in. Just press Sign in.</p>
+          {error && <p className="login-error" role="alert">{error}</p>}
 
           <div className="login-field">
-            <label className="login-label">Username</label>
+            <label className="login-label" htmlFor="login-username">Username</label>
             <input
+              id="login-username"
               className="login-input"
               type="text"
               placeholder="Enter your username"
@@ -63,13 +72,14 @@ export default function LoginForm({
 
           <div className="login-field">
             <div className="login-label-row">
-              <label className="login-label">Password</label>
-              <button className="login-forgot-btn" onClick={() => setShowGuestLogin(true)}>
+              <label className="login-label" htmlFor="login-password">Password</label>
+              <button type="button" className="login-forgot-btn" onClick={() => setShowGuestLogin(true)}>
                 Forgot Password / New Guest
               </button>
             </div>
             <div className="login-password-wrapper">
               <input
+                id="login-password"
                 className="login-input login-input--with-icon"
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
@@ -78,9 +88,10 @@ export default function LoginForm({
                 autoComplete="current-password"
               />
               <button
+                type="button"
                 className="login-eye-btn"
                 onClick={onToggleShowPassword}
-                aria-label="Toggle password visibility"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? "👁" : "👁‍🗨"}
               </button>
@@ -88,17 +99,17 @@ export default function LoginForm({
           </div>
 
           <button
+            type="submit"
             className="login-submit-btn"
-            onClick={onSubmit}
             disabled={loading || !username || !password}
           >
             {loading ? <span className="login-spinner" /> : "Sign in →"}
           </button>
-        </div>
+        </form>
 
         <p className="login-footer">
           Don&apos;t have an account?{" "}
-          <button className="login-signup-link" onClick={onCreateAccount}>
+          <button type="button" className="login-signup-link" onClick={onCreateAccount}>
             Create one
           </button>
         </p>

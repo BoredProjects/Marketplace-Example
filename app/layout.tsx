@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
-import { CartProvider } from "./CartContext";
+import "./stylesheets/Shared.css";
+import { MarketplaceProvider } from "./MarketplaceContext";
 import { TourProvider } from "./Tourcontext";
 import TourOverlay from "./comps/Touroverlay";
 import TourTrigger from "./comps/Tourtrigger";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const title = "Your Marketplace: storefront and admin demo";
+const description =
+  "A marketplace demo built with Next.js and React: product catalogue, cart and checkout, plus an admin back office with inventory management, a vendor CRM and order tracking.";
 
 export const metadata: Metadata = {
-  title: "Your Marketplace",
-  description: "Marketplace MVP showcase",
+  title,
+  description,
+  openGraph: { title, description, type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({
@@ -28,14 +31,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <CartProvider>
+      <body className={`${dmSans.variable} antialiased`}>
+        <MarketplaceProvider>
           <TourProvider>
             {children}
             <TourOverlay />
             <TourTrigger />
           </TourProvider>
-        </CartProvider>
+        </MarketplaceProvider>
       </body>
     </html>
   );

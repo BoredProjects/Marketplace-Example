@@ -1,17 +1,12 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { useTour, TourStep, TourPage } from "../Tourcontext";
+import { useRouter } from "next/navigation";
+import { useTour, TourPage } from "../Tourcontext";
 import "../stylesheets/Touroverlay.css";
 
 interface Rect { top: number; left: number; width: number; height: number; }
 const EMPTY: Rect = { top: 0, left: 0, width: 0, height: 0 };
-
-// Shared admin tab state — lives outside React so TourOverlay can set it
-// and the admin page can read it on mount
-export let pendingAdminTab: string | null = null;
-export function setPendingAdminTab(tab: string | null) { pendingAdminTab = tab; }
 
 function getRect(id: string): Rect {
   const el = document.getElementById(id);
@@ -20,25 +15,27 @@ function getRect(id: string): Rect {
   return { top: r.top + window.scrollY, left: r.left + window.scrollX, width: r.width, height: r.height };
 }
 
-function pageToPath(page: TourPage): string {
-  if (page === "login") return "/";
-  if (page === "dashboard") return "/dashboard";
-  return "/admin";
-}
+const PAGE_PATHS: Record<TourPage, string> = {
+  "login": "/",
+  "dashboard": "/dashboard",
+  "admin-dashboard": "/admin?tab=inventory",
+  "admin-vendors": "/admin?tab=vendors",
+  "admin-orders": "/admin?tab=orders",
+};
 
 export default function TourOverlay() {
   const router = useRouter();
-  const pathname = usePathname();
   const { active, currentStep, stepIndex, totalSteps, nextStep, prevStep, endTour } = useTour();
   const [rect, setRect] = useState<Rect>(EMPTY);
   const PAD = 6;
-  const TW = 280;
 
-  const navigate = useCallback((page: TourPage, adminTab?: string) => {
-    const path = pageToPath(page);
-    if (adminTab) setPendingAdminTab(adminTab);
-    if (pathname !== path) router.push(path);
-  }, [router, pathname]);
+  const navigate = useCallback((page: TourPage) => {
+    const target = PAGE_PATHS[page];
+    const current = window.location.pathname + window.location.search;
+    // "/admin" with no tab is the inventory tab.
+    const same = current === target || (current === "/admin" && page === "admin-dashboard");
+    if (!same) router.push(target, { scroll: false });
+  }, [router]);
 
   const measure = useCallback(() => {
     if (!currentStep?.elementId) { setRect(EMPTY); return; }
@@ -61,6 +58,9 @@ export default function TourOverlay() {
 
   // Tooltip position
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+  // Narrow the tooltip on small phones so it never runs off screen.
+  const TW = Math.min(280, vw - 24);
+  const tipWidth = TW;
   const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
   let tipTop = scrollY + vh / 2 - 120;
@@ -97,7 +97,7 @@ export default function TourOverlay() {
         <div className="tour-spotlight" style={{ top: rect.top - PAD, left: rect.left - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2 }} />
       )}
 
-      <div className="tour-tooltip" style={{ top: tipTop, left: tipLeft }} onClick={(e) => e.stopPropagation()}>
+      <div className="tour-tooltip" role="dialog" aria-label={currentStep.title} style={{ top: tipTop, left: tipLeft, width: tipWidth }} onClick={(e) => e.stopPropagation()}>
         {arrowPos === "top"    && <div className="tour-arrow tour-arrow--top" />}
         {arrowPos === "bottom" && <div className="tour-arrow tour-arrow--bottom" />}
         {arrowPos === "left"   && <div className="tour-arrow tour-arrow--left" />}
@@ -105,7 +105,7 @@ export default function TourOverlay() {
 
         <div className="tour-tooltip__header">
           <span className="tour-tooltip__step">{stepIndex + 1} / {totalSteps}</span>
-          <button className="tour-tooltip__close" onClick={endTour}>✕</button>
+          <button type="button" className="tour-tooltip__close" onClick={endTour} aria-label="End tour">✕</button>
         </div>
 
         <p className="tour-tooltip__title">{currentStep.title}</p>
@@ -118,8 +118,8 @@ export default function TourOverlay() {
             ))}
           </div>
           <div className="tour-tooltip__actions">
-            {!isFirst && <button className="tour-btn tour-btn--back" onClick={() => prevStep(navigate)}>← Back</button>}
-            <button className="tour-btn tour-btn--next" onClick={() => nextStep(navigate)}>
+            {!isFirst && <button type="button" className="tour-btn tour-btn--back" onClick={() => prevStep(navigate)}>← Back</button>}
+            <button type="button" className="tour-btn tour-btn--next" onClick={() => nextStep(navigate)}>
               {isLast ? "Finish" : "Next →"}
             </button>
           </div>
