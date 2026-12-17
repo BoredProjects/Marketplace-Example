@@ -40,7 +40,6 @@ export default function VendorModal({ vendor, template, onTemplateChange, onClos
 
 function VendorDetails({ vendor, template, onTemplateChange, onEdit, onClose }: Omit<VendorModalProps, "onClose"> & { onEdit: () => void; onClose: () => void }) {
   const [email, setEmail] = useState(vendor.contactEmail);
-  const [replyTo, setReplyTo] = useState("");
   const [selectedItemIds, setSelectedItemIds] = useState<number[]>([]);
   const [previewOverride, setPreviewOverride] = useState<string | null>(null);
   const [templateSaved, setTemplateSaved] = useState(false);
@@ -85,10 +84,6 @@ function VendorDetails({ vendor, template, onTemplateChange, onEdit, onClose }: 
             <tr>
               <td className="modal__prop-label"><label htmlFor="vendor-email">Email</label></td>
               <td className="modal__prop-value"><input id="vendor-email" className="vendor-email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter vendor email" /></td>
-            </tr>
-            <tr>
-              <td className="modal__prop-label"><label htmlFor="vendor-reply-to">Your email</label></td>
-              <td className="modal__prop-value"><input id="vendor-reply-to" className="vendor-email-input" type="email" value={replyTo} onChange={(e) => setReplyTo(e.target.value)} placeholder="Replies will come here" /></td>
             </tr>
           </tbody>
         </table>
