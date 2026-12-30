@@ -4,6 +4,8 @@ A storefront and admin back office in one app. Shoppers browse, filter and check
 
 Built with Next.js 16, React 19 and TypeScript, with a small Express and PostgreSQL login API.
 
+**[Try the live demo](https://marketplace-production-82c0.up.railway.app/)**: the login is already filled in, so just press **Sign in**.
+
 ![Shop page with category filters and product cards](docs/shop.png)
 
 ## What it does
@@ -35,7 +37,7 @@ Built with Next.js 16, React 19 and TypeScript, with a small Express and Postgre
 | Sharing and saving state | [`app/MarketplaceContext.tsx`](app/MarketplaceContext.tsx) | React context, saved to `localStorage` |
 | Prices | [`app/lib/money.ts`](app/lib/money.ts) | Stored as numbers, parsed and formatted in one place; cart totals are summed in cents |
 | Guided tour | [`app/Tourcontext.tsx`](app/Tourcontext.tsx) | Steps are data, and can move between pages and tabs |
-| Login API | [`server/server.ts`](server/server.ts) | Express with a parameterised PostgreSQL query |
+| Login API | [`server/server.ts`](server/server.ts) | Express with a parameterised PostgreSQL query and bcrypt password hashes |
 
 Shop data lives in the visitor's browser on purpose. Everyone who tries the demo gets their own copy to change, and "Reset demo data" in the admin header restores the original.
 
@@ -56,12 +58,13 @@ Open <http://localhost:3000> and press **Sign in**. The demo login (`User` / `Us
 Create a PostgreSQL database called `marketplace` with a demo user:
 
 ```sql
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
   username TEXT UNIQUE NOT NULL,
   password TEXT NOT NULL
 );
-INSERT INTO users (username, password) VALUES ('User', 'User');
+INSERT INTO users (username, password) VALUES ('User', crypt('User', gen_salt('bf', 10)));
 ```
 
 Then copy both example env files, adjust `server/.env` to match your database, and start the API:
@@ -92,6 +95,5 @@ Vitest and React Testing Library cover the store, price handling, login, shop, c
 This is a demo, not a production shop:
 
 - Login only leads into the demo. There are no sessions, and the shop and admin pages can be opened directly.
-- The login API compares plain-text passwords. That is tolerable only because the single account is public; real accounts would need hashing.
 - Checkout takes no payment.
 - Three known bugs are recorded as expected failures in the tests (search for `it.fails`).
