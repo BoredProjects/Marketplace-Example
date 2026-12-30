@@ -104,4 +104,3 @@ This is a demo, not a production shop:
 
 - There is one shared demo account, with no separate admin role and no sign-out button. Sessions end after 8 hours or when the browser closes.
 - Checkout takes no payment.
-- Three known bugs are recorded as expected failures in the tests (search for `it.fails`).
