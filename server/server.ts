@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import bcrypt from 'bcrypt';
 import { Pool } from 'pg';
 import dotenv from 'dotenv';
 
@@ -34,7 +35,7 @@ app.post('/api/attemptLogin', async (req: Request<{}, {}, LoginRequestBody>, res
 
   console.log('attempting login')
 
-  if (!username || !password) {
+  if (!username || typeof password !== 'string' || !password) {
     return res.status(400).json({ error: 'Username and password are required.' });
   }
 
@@ -50,8 +51,8 @@ app.post('/api/attemptLogin', async (req: Request<{}, {}, LoginRequestBody>, res
 
     const user = result.rows[0];
 
-    // Direct password check — swap for bcrypt.compare() once passwords are hashed
-    if (password !== user.password) {
+    // users.password holds a bcrypt hash, never the password itself.
+    if (!(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ error: 'Invalid username or password.' });
     }
 

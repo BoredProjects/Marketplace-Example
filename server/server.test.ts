@@ -5,7 +5,10 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The real Express app on a spare port, with only the database query faked.
-const { Pool } = createRequire(import.meta.url)("pg");
+const serverRequire = createRequire(import.meta.url);
+const { Pool } = serverRequire("pg");
+const bcrypt = serverRequire("bcrypt");
+const hashed: string = bcrypt.hashSync("secret", 4);
 const query = vi.fn();
 let server: http.Server;
 let url: string;
@@ -38,10 +41,22 @@ const login = (body: unknown) =>
 
 describe("POST /api/attemptLogin", () => {
   it("logs in with the right password and never returns it", async () => {
-    query.mockResolvedValue({ rows: [{ id: 1, username: "User", password: "secret" }] });
+    query.mockResolvedValue({ rows: [{ id: 1, username: "User", password: hashed }] });
     const res = await login({ username: "User", password: "secret" });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ message: "Login successful.", user: { id: 1, username: "User" } });
+  });
+
+  it("accepts hashes made by PostgreSQL's pgcrypto, which use the $2a$ prefix", async () => {
+    query.mockResolvedValue({ rows: [{ id: 1, username: "User", password: hashed.replace("$2b$", "$2a$") }] });
+    expect((await login({ username: "User", password: "secret" })).status).toBe(200);
+  });
+
+  it("refuses a password that is stored unhashed, and a hash typed in as the password", async () => {
+    query.mockResolvedValueOnce({ rows: [{ id: 1, username: "User", password: "secret" }] });
+    expect((await login({ username: "User", password: "secret" })).status).toBe(401);
+    query.mockResolvedValueOnce({ rows: [{ id: 1, username: "User", password: hashed }] });
+    expect((await login({ username: "User", password: hashed })).status).toBe(401);
   });
 
   it("passes the username as a query parameter, not in the SQL", async () => {
@@ -54,7 +69,7 @@ describe("POST /api/attemptLogin", () => {
   });
 
   it("gives the same answer for a wrong password and an unknown user", async () => {
-    query.mockResolvedValueOnce({ rows: [{ id: 1, username: "User", password: "secret" }] });
+    query.mockResolvedValueOnce({ rows: [{ id: 1, username: "User", password: hashed }] });
     const wrongPassword = await login({ username: "User", password: "nope" });
     query.mockResolvedValueOnce({ rows: [] });
     const unknownUser = await login({ username: "Ghost", password: "nope" });
@@ -65,7 +80,7 @@ describe("POST /api/attemptLogin", () => {
   });
 
   it("rejects missing fields without touching the database", async () => {
-    for (const body of [{}, { username: "User" }, { password: "x" }, { username: "", password: "" }]) {
+    for (const body of [{}, { username: "User" }, { password: "x" }, { username: "", password: "" }, { username: "User", password: 1 }]) {
       expect((await login(body)).status).toBe(400);
     }
     expect(query).not.toHaveBeenCalled();
