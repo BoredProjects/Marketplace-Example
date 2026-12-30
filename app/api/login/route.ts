@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, createSession } from "../../lib/session";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://be-market-place-production.up.railway.app";
+const API_URL =
+  process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "https://be-market-place-production.up.railway.app";
 
 /** Checks the login with the Express API, then starts a session that proxy.ts accepts. */
 export async function POST(request: Request) {
