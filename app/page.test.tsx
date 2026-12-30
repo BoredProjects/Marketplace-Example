@@ -25,7 +25,7 @@ describe("login page", () => {
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toMatch(/\/api\/attemptLogin$/);
+    expect(url).toMatch(/\/api\/login$/);
     expect(init?.method).toBe("POST");
     expect(JSON.parse(init!.body as string)).toEqual({ username: "User", password: "User" });
     expect(currentUrl()).toBe("/dashboard");

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTour, TourPage } from "../Tourcontext";
+import { DEMO_PASSWORD, DEMO_USERNAME, signIn } from "../lib/signIn";
 import "../stylesheets/Touroverlay.css";
 
 interface Rect { top: number; left: number; width: number; height: number; }
@@ -25,17 +26,24 @@ const PAGE_PATHS: Record<TourPage, string> = {
 
 export default function TourOverlay() {
   const router = useRouter();
+  const pathname = usePathname();
   const { active, currentStep, stepIndex, totalSteps, nextStep, prevStep, endTour } = useTour();
   const [rect, setRect] = useState<Rect>(EMPTY);
   const PAD = 6;
 
-  const navigate = useCallback((page: TourPage) => {
+  const navigate = useCallback(async (page: TourPage) => {
     const target = PAGE_PATHS[page];
     const current = window.location.pathname + window.location.search;
     // "/admin" with no tab is the inventory tab.
     const same = current === target || (current === "/admin" && page === "admin-dashboard");
-    if (!same) router.push(target, { scroll: false });
-  }, [router]);
+    if (same) return;
+    // The pages after the login page need a session, so the tour signs in with the demo account.
+    if (window.location.pathname === "/" && (await signIn(DEMO_USERNAME, DEMO_PASSWORD))) {
+      endTour();
+      return;
+    }
+    router.push(target, { scroll: false });
+  }, [router, endTour]);
 
   const measure = useCallback(() => {
     if (!currentStep?.elementId) { setRect(EMPTY); return; }
@@ -48,7 +56,8 @@ export default function TourOverlay() {
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure);
     return () => { clearTimeout(t); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure); };
-  }, [active, measure, stepIndex]);
+    // pathname: measure again once a page change has finished.
+  }, [active, measure, stepIndex, pathname]);
 
   if (!active || !currentStep) return null;
 
