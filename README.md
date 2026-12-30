@@ -68,11 +68,12 @@ CREATE TABLE users (
 INSERT INTO users (username, password) VALUES ('User', crypt('User', gen_salt('bf', 10)));
 ```
 
-Then copy both example env files, adjust `server/.env` to match your database, and start the API:
+Then copy both example env files. In `.env.local`, uncomment `LOGIN_API_URL`. In `server/.env`, match the settings to your database. Then start the API:
 
 ```bash
 cp .env.example .env.local
 cp server/.env.example server/.env
+# edit both files, then:
 cd server
 npm ci
 npm run dev
