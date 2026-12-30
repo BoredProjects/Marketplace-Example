@@ -60,6 +60,19 @@ describe("POST /api/login", () => {
     expect(visit("/dashboard", response.cookies.get(SESSION_COOKIE)!.value).headers.get("location")).toBeNull();
   });
 
+  it.each([
+    ["http://localhost:3001", "http://localhost:3001/api/attemptLogin"],
+    ["", "https://be-market-place-production.up.railway.app/api/attemptLogin"],
+    ["be-market-place.example", "https://be-market-place-production.up.railway.app/api/attemptLogin"],
+  ])("with LOGIN_API_URL set to '%s' it calls %s", async (setting, expected) => {
+    vi.stubEnv("LOGIN_API_URL", setting);
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "");
+    const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ message: "ok" }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await login()).status).toBe(200);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(expected);
+  });
+
   it("passes on a refused login without a cookie", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Invalid username or password." }, { status: 401 })));
     const response = await login();

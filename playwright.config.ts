@@ -25,7 +25,7 @@ export default defineConfig({
       command: `${process.env.CI ? "" : "npm run build && "}npm start -- -p 3100`,
       url: SITE,
       timeout: 180_000,
-      env: { API_URL: LOGIN_API, SESSION_SECRET: "end-to-end-tests-only" },
+      env: { LOGIN_API_URL: LOGIN_API, SESSION_SECRET: "end-to-end-tests-only" },
       reuseExistingServer: !process.env.CI,
     },
   ],

@@ -1,13 +1,18 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, createSession } from "../../lib/session";
 
-const API_URL =
-  process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "https://be-market-place-production.up.railway.app";
+const HOSTED_API = "https://be-market-place-production.up.railway.app";
+
+/** The login API's address. A blank or malformed setting is ignored, so it can't take sign-in down. */
+function apiUrl(): string {
+  const settings = [process.env.LOGIN_API_URL, process.env.NEXT_PUBLIC_API_URL];
+  return settings.find((url) => url && /^https?:\/\//.test(url) && URL.canParse(url)) ?? HOSTED_API;
+}
 
 /** Checks the login with the Express API, then starts a session that proxy.ts accepts. */
 export async function POST(request: Request) {
   try {
-    const upstream = await fetch(`${API_URL}/api/attemptLogin`, {
+    const upstream = await fetch(new URL("/api/attemptLogin", apiUrl()), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: await request.text(),
