@@ -37,6 +37,7 @@ Built with Next.js 16, React 19 and TypeScript, with a small Express and Postgre
 | Sharing and saving state | [`app/MarketplaceContext.tsx`](app/MarketplaceContext.tsx) | React context, saved to `localStorage` |
 | Prices | [`app/lib/money.ts`](app/lib/money.ts) | Stored as numbers, parsed and formatted in one place; cart totals are summed in cents |
 | Guided tour | [`app/Tourcontext.tsx`](app/Tourcontext.tsx) | Steps are data, and can move between pages and tabs |
+| Login gate | [`proxy.ts`](proxy.ts), [`app/lib/session.ts`](app/lib/session.ts) | Checks a signed, HttpOnly session cookie on the server before sending the shop or admin pages |
 | Login API | [`server/server.ts`](server/server.ts) | Express with a parameterised PostgreSQL query and bcrypt password hashes |
 
 Shop data lives in the visitor's browser on purpose. Everyone who tries the demo gets their own copy to change, and "Reset demo data" in the admin header restores the original.
@@ -94,6 +95,6 @@ Vitest and React Testing Library cover the store, price handling, login, shop, c
 
 This is a demo, not a production shop:
 
-- Login only leads into the demo. There are no sessions, and the shop and admin pages can be opened directly.
+- There is one shared demo account, with no separate admin role and no sign-out button. Sessions end after 8 hours or when the browser closes.
 - Checkout takes no payment.
 - Three known bugs are recorded as expected failures in the tests (search for `it.fails`).
