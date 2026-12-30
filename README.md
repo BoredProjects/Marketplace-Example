@@ -85,11 +85,17 @@ Restart `npm run dev` in the project root so it picks up the new API address.
 ## Tests
 
 ```bash
-npm ci --prefix server   # the login API tests use the server's packages
-npm test
+npm ci --prefix server            # the login API tests use the server's packages
+npm test                          # unit and component tests
+
+npx playwright install chromium   # once
+npm run test:e2e                  # browser tests against a production build
 ```
 
-Vitest and React Testing Library cover the store, price handling, login, shop, checkout, admin area, dialogs and tour. The login API tests run the real Express app with only the database query faked. [GitHub Actions](.github/workflows/ci.yml) runs lint, type checks, tests and a production build.
+- **Unit and component tests** (Vitest, React Testing Library) cover the store, price handling, pages, dialogs, sessions and the login API, with only the database query faked.
+- **Browser tests** (Playwright) use the site as a visitor would: the login gate, checkout, managing items and vendors, the full guided tour, and phone and desktop layouts. A stand-in login API keeps them off the live site.
+
+[GitHub Actions](.github/workflows/ci.yml) runs lint, type checks, both sets of tests and a production build.
 
 ## Known limitations
 
