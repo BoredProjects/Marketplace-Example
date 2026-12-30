@@ -214,7 +214,7 @@ describe("vendors tab", () => {
   it("edits a vendor's details, prices and items", async () => {
     const user = await openVendor();
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    await user.type(screen.getByLabelText("Company name"), " Ltd");
+    await user.type(screen.getByLabelText("Company name *"), " Ltd");
     await user.click(screen.getByRole("button", { name: "Remove USB-C Hub from this vendor" }));
     const price = screen.getByLabelText("Laptop Stand vendor price");
     await user.clear(price);
@@ -228,13 +228,13 @@ describe("vendors tab", () => {
     expect(vendor.items.map((i) => [i.itemName, i.vendorPrice])).toEqual([["Laptop Stand", 25.5], ["Mechanical Keyboard", 55]]);
   });
 
-  // Known bug: "Add vendor" requires every field, but editing lets you blank them.
-  // it.fails goes red once this is fixed; change it to a plain it() then.
-  it.fails("doesn't let an edit blank out the company name", async () => {
+  it.each(["Company name *", "Contact name *", "Contact email *", "Phone *"])("doesn't let an edit blank out %s", async (field) => {
     const user = await openVendor();
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    await user.clear(screen.getByLabelText("Company name"));
+    await user.clear(screen.getByLabelText(field));
+    await user.type(screen.getByLabelText(field), "  ");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(savedState().vendors.find((v) => v.id === 2)!.name).toBe("TechDistro Inc");
+    expect(screen.getByRole("alert")).toHaveTextContent("Please fill in all fields.");
+    expect(savedState()).toBeNull(); // nothing was saved
   });
 });

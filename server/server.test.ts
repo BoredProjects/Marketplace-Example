@@ -93,9 +93,7 @@ describe("POST /api/attemptLogin", () => {
     expect(await res.json()).toEqual({ error: "Database error" });
   });
 
-  // Known bug: Express 5 leaves req.body undefined without a JSON body, so reading it throws a 500.
-  // it.fails goes red once this is fixed; change it to a plain it() then.
-  it.fails("answers 400 to a request with no body", async () => {
+  it("answers 400 to a request with no body", async () => {
     expect((await fetch(url, { method: "POST" })).status).toBe(400);
   });
 });

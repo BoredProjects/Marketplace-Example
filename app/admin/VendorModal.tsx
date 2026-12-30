@@ -21,7 +21,8 @@ export function fillTemplate(template: string, itemNames: string[]): string {
   if (itemNames.length === 0) return template;
   const names = itemNames.map((n) => `${n}'s`);
   const label = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return template.replace(/\[ITEM\]/g, label);
+  // A function, because a plain string would treat "$$" or "$&" in an item name as a pattern.
+  return template.replace(/\[ITEM\]/g, () => label);
 }
 
 export default function VendorModal({ vendor, template, onTemplateChange, onClose }: VendorModalProps) {
@@ -146,12 +147,19 @@ function VendorEditForm({ vendor, onDone }: { vendor: Vendor; onDone: () => void
     setDraft((p) => ({ ...p, items: p.items.map((it, i) => (i === idx ? { ...it, [key]: value } : it)) }));
 
   const handleSave = () => {
+    const details = {
+      name: draft.name.trim(),
+      contactName: draft.contactName.trim(),
+      contactEmail: draft.contactEmail.trim(),
+      phone: draft.phone.trim(),
+    };
+    if (Object.values(details).some((v) => !v)) { setError("Please fill in all fields."); return; }
     const items = draft.items.map((vi) => ({ ...vi, vendorPrice: parsePrice(vi.vendorPrice), resellPrice: parsePrice(vi.resellPrice) }));
     if (items.some((vi) => vi.vendorPrice === null || vi.resellPrice === null)) {
       setError("Prices must be numbers, e.g. 25.00.");
       return;
     }
-    saveVendor({ ...draft, items: items.map((vi) => ({ ...vi, vendorPrice: vi.vendorPrice!, resellPrice: vi.resellPrice! })) });
+    saveVendor({ ...draft, ...details, items: items.map((vi) => ({ ...vi, vendorPrice: vi.vendorPrice!, resellPrice: vi.resellPrice! })) });
     onDone();
   };
 
@@ -159,16 +167,16 @@ function VendorEditForm({ vendor, onDone }: { vendor: Vendor; onDone: () => void
     <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} noValidate className="vendor-edit-form">
       <h2 className="form-modal__title">Edit vendor</h2>
       <div className="form-modal__grid">
-        <Field label="Company name" full>
+        <Field label="Company name *" full>
           {(id) => <input id={id} type="text" autoComplete="off" value={draft.name} onChange={set("name")} />}
         </Field>
-        <Field label="Contact name">
+        <Field label="Contact name *">
           {(id) => <input id={id} type="text" autoComplete="off" value={draft.contactName} onChange={set("contactName")} />}
         </Field>
-        <Field label="Contact email">
+        <Field label="Contact email *">
           {(id) => <input id={id} type="email" autoComplete="off" value={draft.contactEmail} onChange={set("contactEmail")} />}
         </Field>
-        <Field label="Phone">
+        <Field label="Phone *">
           {(id) => <input id={id} type="tel" autoComplete="off" value={draft.phone} onChange={set("phone")} />}
         </Field>
       </div>

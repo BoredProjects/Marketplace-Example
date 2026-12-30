@@ -14,9 +14,7 @@ describe("fillTemplate", () => {
     expect(fillTemplate("[ITEM] / [ITEM]", ["A", "B", "C"])).toBe("A's, B's and C's / A's, B's and C's");
   });
 
-  // Known bug: String.replace treats "$$" and "$&" in the item name as special patterns.
-  // it.fails goes red once this is fixed; change it to a plain it() then.
-  it.fails("keeps dollar signs in item names", () => {
+  it("keeps dollar signs in item names", () => {
     expect(fillTemplate("[ITEM]", ["Big $$ Mug"])).toBe("Big $$ Mug's");
   });
 });

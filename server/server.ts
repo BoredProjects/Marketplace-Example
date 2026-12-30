@@ -31,7 +31,8 @@ interface LoginRequestBody {
 
 // POST /api/attemptLogin
 app.post('/api/attemptLogin', async (req: Request<{}, {}, LoginRequestBody>, res: Response) => {
-  const { username, password } = req.body;
+  // Express leaves req.body undefined when a request has no JSON body.
+  const { username, password } = req.body ?? {};
 
   console.log('attempting login')
 
