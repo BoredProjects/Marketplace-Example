@@ -3,6 +3,13 @@ import { addToCart, signIn } from "./helpers";
 
 const PAGES = ["/", "/create-account", "/dashboard", "/admin", "/admin?tab=vendors", "/admin?tab=orders"];
 
+test("link previews use a public image address", async ({ page }) => {
+  await page.goto("/");
+  for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    await expect(page.locator(tag)).toHaveAttribute("content", /^https:\/\/(?!localhost).+\/opengraph-image/);
+  }
+});
+
 for (const [name, viewport] of Object.entries({ phone: { width: 375, height: 700 }, desktop: { width: 1280, height: 800 } })) {
   test.describe(name, () => {
     test.use({ viewport });

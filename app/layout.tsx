@@ -18,6 +18,8 @@ const description =
   "A marketplace demo built with Next.js and React: product catalogue, cart and checkout, plus an admin back office with inventory management, a vendor CRM and order tracking.";
 
 export const metadata: Metadata = {
+  // Link previews need a full address for the image; without this it points at localhost.
+  metadataBase: new URL("https://marketplace-production-82c0.up.railway.app"),
   title,
   description,
   openGraph: { title, description, type: "website" },
